@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CronoPsy Lab: Construyendo la Investigación</title>
+  <style>
+    :root{
+      --mint:#5EF2BC;
+      --mint2:#18C995;
+      --lav:#B99CFF;
+      --lav2:#8D63F7;
+      --ink:#18221F;
+      --muted:#50635D;
+      --white:#FBFFFD;
+      --panel:rgba(255,255,255,.82);
+      --line:rgba(24,34,31,.14);
+      --shadow:0 18px 45px rgba(38,76,67,.22);
+      --bad:#FF5C8A;
+      --good:#25D889;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;font-family:Segoe UI,Tahoma,sans-serif;color:var(--ink);background:linear-gradient(135deg,#EEFFF8,#F2ECFF)}
+
+    .lab-bg,.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+    .lab-bg{background:radial-gradient(circle at 15% 20%,rgba(94,242,188,.32),transparent 20%),radial-gradient(circle at 85% 15%,rgba(185,156,255,.34),transparent 22%),radial-gradient(circle at 55% 88%,rgba(24,201,149,.18),transparent 22%)}
+    .bubble,.flask,.dna,.atom{position:absolute;opacity:.22;animation:float 9s ease-in-out infinite;font-weight:900}
+    .bubble{width:16px;height:16px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint)}
+    .flask,.dna,.atom{font-size:54px;filter:drop-shadow(0 0 10px rgba(141,99,247,.2))}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(6deg)}}
+
+    .app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 22px;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:14px}.logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--mint),var(--lav));font-size:30px;box-shadow:0 0 24px rgba(94,242,188,.35)}
+    h1{margin:0;font-size:clamp(1.1rem,2.4vw,1.8rem)}small{color:var(--muted);font-weight:600}.pill{padding:10px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:700}
+
+    .screen{display:none;flex:1;padding:22px;overflow:auto}.screen.active{display:grid;place-items:center}
+    .card{width:min(1180px,96%);min-height:680px;border-radius:34px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(16px);overflow:hidden}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr}.left,.right{padding:46px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+    .tag{width:max-content;padding:10px 16px;border-radius:999px;background:rgba(94,242,188,.28);border:1px solid var(--line);font-weight:900;color:#087B5A}
+    .title{font-size:clamp(2.8rem,5vw,5rem);line-height:.95;margin:0;text-transform:uppercase}.title span{color:var(--lav2)}
+    p{font-size:1.1rem;line-height:1.7;color:var(--muted);margin:0}.credits{font-weight:900;color:#5E3ED6}
+    .btn{border:0;border-radius:18px;padding:16px 24px;font-size:1rem;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--mint),var(--lav));color:#111;box-shadow:0 12px 24px rgba(141,99,247,.22);transition:.18s}
+    .btn:hover{transform:translateY(-3px) scale(1.02)}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+
+    .core{width:min(430px,90%);aspect-ratio:1/1;margin:auto;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,rgba(94,242,188,.28),transparent 55%)}
+    .ring{position:absolute;border-radius:50%;border:2px solid rgba(141,99,247,.32);box-shadow:0 0 20px rgba(94,242,188,.25);animation:spin 14s linear infinite}.r1{inset:0}.r2{inset:42px;animation-direction:reverse}.r3{inset:88px}
+    .orb{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;font-size:78px;background:linear-gradient(135deg,var(--mint),var(--lav));box-shadow:0 0 40px rgba(94,242,188,.35);animation:pulse 2.4s ease-in-out infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.06)}}
+
+    .map{padding:38px}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:18px}.node{min-height:135px;border-radius:22px;padding:16px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:900;box-shadow:0 10px 24px rgba(80,99,93,.12)}.node .ico{font-size:34px}.node small{margin-top:8px}.node.locked{opacity:.42}.node.done{outline:3px solid rgba(37,216,137,.42)}.node.current{outline:3px solid rgba(141,99,247,.42)}
+
+    .game{display:grid;grid-template-columns:330px 1fr}.side{padding:32px;background:linear-gradient(180deg,rgba(94,242,188,.25),rgba(185,156,255,.16));border-right:1px solid var(--line)}.main{padding:32px}.scene{height:360px;border-radius:26px;background:rgba(255,255,255,.7);border:1px solid var(--line);display:grid;place-items:center;font-size:88px;margin-bottom:18px}
+    .question{font-size:clamp(1.5rem,2.5vw,2.4rem);line-height:1.35;margin:16px 0 22px;color:var(--ink);font-weight:900}.dialog{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);color:var(--muted);font-weight:700;line-height:1.6}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.answer{min-height:84px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#D9FFF1,#E8DEFF);font-size:1rem;font-weight:900;cursor:pointer;padding:16px}.answer:hover{transform:translateY(-2px)}.answer.correct{background:linear-gradient(135deg,#25D889,#96FFD4)}.answer.wrong{background:linear-gradient(135deg,#FF5C8A,#FFB2C5);color:white}
+    .feedback{display:none;margin-top:16px;padding:16px;border-radius:18px;font-weight:900;line-height:1.55}.feedback.show{display:block}.feedback.ok{background:rgba(37,216,137,.14);color:#087B5A}.feedback.bad{background:rgba(255,92,138,.14);color:#A51E46}.hidden{display:none!important}
+
+    .confetti{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}.confetti-layer{z-index:50}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+    .final-city{position:relative;background:linear-gradient(180deg,#DBFFF2,#DCD0FF);overflow:hidden}.sun{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(94,242,188,.45),transparent 72%);filter:blur(4px)}.cityline{position:absolute;bottom:0;left:0;right:0;height:62%;display:flex;align-items:flex-end;justify-content:space-evenly;padding:0 18px 28px}.tower{width:48px;background:linear-gradient(180deg,#fff,rgba(94,242,188,.72));border:1px solid rgba(255,255,255,.7);clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:0 0 18px rgba(141,99,247,.18)}.tower.round{clip-path:none;border-radius:28px 28px 0 0}
+
+    @media(max-width:980px){.hero,.game,.card{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.card{min-height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}}
+  </style>
+</head>
+<body>
+  <div class="lab-bg" id="labBg"></div>
+  <div class="confetti-layer" id="confetti"></div>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><div class="logo">🧪</div><div><h1>CronoPsy Lab: Construyendo la Investigación</h1><small>Juego colaborativo para presentar en Teams</small></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="pill" id="levelHUD">Nivel 1/6</div><div class="pill" id="scoreHUD">Puntos: 0</div></div>
+    </div>
+
+    <section class="screen active" id="start">
+      <div class="card hero">
+        <div class="left">
+          <div class="tag">Misión colaborativa de aula</div>
+          <h2 class="title">Construyan el <span>Proyecto</span><br>de Investigación</h2>
+          <p>La clase se divide en equipos. Cada equipo desarrolla una estación del laboratorio en HTML: preguntas, retroalimentación, insignia y explicación breve.</p>
+          <p>El objetivo es practicar selección del tema, antecedentes, problema, marco teórico, objetivos, APA y fuentes confiables.</p>
+          <p class="credits">Realizado por María Guadalupe Araya Vargas y Misingo gamificador</p>
+          <div class="actions"><button class="btn" onclick="showMap()">Ver mapa</button><button class="btn alt" onclick="startGame()">Iniciar demo</button></div>
+        </div>
+        <div class="right"><div class="core"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="orb">🔬</div></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="map">
+      <div class="card map">
+        <div class="tag">Mapa para repartir entre equipos</div>
+        <h2 class="title" style="font-size:clamp(2rem,4vw,3.5rem)">Estaciones del <span>Laboratorio</span></h2>
+        <p>Cada equipo puede editar su estación: cambia preguntas, opciones, retroalimentación y diseño.</p>
+        <div class="grid" id="mapGrid"></div>
+        <div class="actions"><button class="btn" onclick="startGame()">Iniciar demo</button><button class="btn alt" onclick="go('start')">Volver</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="card game">
+        <div class="side"><div class="scene" id="scene">💡</div><h2 id="stationTitle">Selección del tema</h2><p id="stationDesc">Punto de partida de toda investigación.</p></div>
+        <div class="main">
+          <div class="pill" id="questionCount">Pregunta 1 de 3</div>
+          <div class="dialog" id="dialog">Analiza la situación y toma una decisión metodológica.</div>
+          <div class="question" id="question"></div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="actions"><button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Siguiente</button><button class="btn alt" onclick="go('map')">Mapa</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="reward">
+      <div class="card hero">
+        <div class="left"><div class="tag">Insignia desbloqueada</div><h2 class="title" id="rewardTitle">¡Estación completada!</h2><p id="rewardText"></p><div class="actions"><button class="btn" onclick="continueStation()">Continuar</button></div></div>
+        <div class="right"><div class="core"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="orb" id="rewardIcon">🏅</div></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="final">
+      <div class="card hero">
+        <div class="left"><div class="tag">Presentación final</div><h2 class="title">¡Laboratorio <span>Completado!</span></h2><p>La clase logró construir una ruta de investigación: idea, antecedentes, problema, marco teórico, objetivos y normas APA.</p><p class="credits">Realizado por María Guadalupe Araya Vargas y Misingo gamificador</p><div class="actions"><button class="btn" onclick="location.reload()">Reiniciar</button></div></div>
+        <div class="right final-city"><div class="sun"></div><div class="cityline"><div class="tower" style="height:180px"></div><div class="tower round" style="height:280px;width:58px"></div><div class="tower" style="height:360px"></div><div class="tower round" style="height:320px;width:62px"></div><div class="tower" style="height:240px"></div></div></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const stations=[
+ {icon:'💡',title:'Selección del tema',desc:'La investigación inicia con una idea y curiosidad.',badge:'Exploradora de Ideas',qs:[
+  {q:'¿Cuál es el punto de partida de una investigación?',o:['La conclusión','La generación de una idea','La referencia APA','La tabla final'],a:1,ok:'Correcto: primero surge una idea que acerca a la realidad a investigar.',bad:'No. El punto de partida es generar una idea.'},
+  {q:'¿Qué característica impulsa a observar un fenómeno y querer investigarlo?',o:['Curiosidad','Azar','Formato APA','Plagio'],a:0,ok:'Correcto: la curiosidad activa la observación y búsqueda de información.',bad:'No. La clave es la curiosidad.'},
+  {q:'Pregunta guía para elegir tema: ¿Para qué investigo?',o:['Define el fin del estudio','Define el color del informe','Define solo el título','Define la portada'],a:0,ok:'Correcto: ayuda a precisar el propósito de la investigación.',bad:'No. Sirve para pensar el fin o utilidad del estudio.'}
+ ]},
+ {icon:'📚',title:'Antecedentes',desc:'Permiten saber qué se conoce y cuál será el aporte.',badge:'Detective de Antecedentes',qs:[
+  {q:'¿Para qué se revisan antecedentes?',o:['Para copiar ideas','Para conocer lo investigado y estructurar la idea','Para evitar objetivos','Para omitir fuentes'],a:1,ok:'Correcto: ayudan a no repetir y a formalizar la idea.',bad:'No. Sirven para conocer lo previo y ubicar el aporte.'},
+  {q:'Una matriz de antecedentes sirve para:',o:['Organizar información de estudios previos','Decorar el documento','Eliminar referencias','Reemplazar el marco teórico'],a:0,ok:'Correcto: organiza referencias, objetivos, metodología y resultados.',bad:'No. Su función es organizar información de antecedentes.'},
+  {q:'Idealmente, en investigación científica los antecedentes deben ser:',o:['Muy antiguos','Actualizados','Sin autor','Sin fuente'],a:1,ok:'Correcto: se recomienda buscar fuentes actuales.',bad:'No. Deben ser recientes y pertinentes.'}
+ ]},
+ {icon:'❓',title:'Planteamiento del problema',desc:'Convierte una situación amplia en una pregunta investigable.',badge:'Arquitecta del Problema',qs:[
+  {q:'El problema de investigación puede entenderse como:',o:['Una pregunta principal a investigar','Una imagen decorativa','Una conclusión final','Una cita textual'],a:0,ok:'Correcto: orienta lo que se quiere responder.',bad:'No. Es la pregunta o situación central del estudio.'},
+  {q:'Problematizar significa:',o:['Copiar antecedentes','Construir gradualmente el problema','Quitar objetivos','Elegir colores'],a:1,ok:'Correcto: implica clarificar y construir el objeto a investigar.',bad:'No. Es el proceso de construir el problema.'},
+  {q:'La problemática es:',o:['Toda la realidad completa','Una fracción central del problema inicial','Una referencia APA','Un tipo de letra'],a:1,ok:'Correcto: delimita la cadena de relaciones central.',bad:'No. Es una parte central y delimitada del problema.'}
+ ]},
+ {icon:'🏛️',title:'Marco teórico',desc:'Base conceptual que sostiene la investigación.',badge:'Constructora Teórica',qs:[
+  {q:'El marco teórico está formado por:',o:['Teorías, conceptos y modelos','Solo imágenes','Solo conclusiones','Solo anexos'],a:0,ok:'Correcto: cimienta conceptualmente el estudio.',bad:'No. Está compuesto por teorías, modelos y conceptos.'},
+  {q:'Vertebrar el marco teórico significa:',o:['Organizar índice y referencias','Cambiar el color','Quitar autores','Hacer una encuesta'],a:0,ok:'Correcto: se organiza el esquema y se ubican referencias.',bad:'No. Es ordenar el índice y colocar información pertinente.'},
+  {q:'El marco teórico conecta los resultados con:',o:['El conocimiento existente','La portada','El azar','El plagio'],a:0,ok:'Correcto: permite interpretar resultados desde conocimiento previo.',bad:'No. Conecta con el conocimiento existente.'}
+ ]},
+ {icon:'🎯',title:'Objetivos',desc:'Guías claras, específicas y alcanzables del estudio.',badge:'Diseñadora de Objetivos',qs:[
+  {q:'Los objetivos de investigación deben ser:',o:['Claros, específicos y realistas','Vagos y amplios','Sin verbo','Solo decorativos'],a:0,ok:'Correcto: orientan todo el estudio.',bad:'No. Deben ser claros, específicos y alcanzables.'},
+  {q:'Un objetivo suele iniciar con:',o:['Un verbo en infinitivo','Una pregunta con signos','Una imagen','Una referencia'],a:0,ok:'Correcto: por ejemplo analizar, describir, evaluar.',bad:'No. Debe iniciar con verbo en infinitivo.'},
+  {q:'Los objetivos específicos son:',o:['Pasos para alcanzar el objetivo general','Conclusiones finales','Normas APA','Fuentes sin autor'],a:0,ok:'Correcto: ayudan a lograr el objetivo general.',bad:'No. Son pasos necesarios para alcanzar el general.'}
+ ]},
+ {icon:'📝',title:'APA, plagio y fuentes',desc:'Cita correctamente y usa fuentes confiables.',badge:'Guardiana APA',qs:[
+  {q:'Plagio es:',o:['Presentar ideas ajenas como propias','Citar con autor','Usar referencias','Parafrasear con fuente'],a:0,ok:'Correcto: el plagio presenta palabras o ideas ajenas como propias.',bad:'No. Plagio es apropiarse de ideas ajenas.'},
+  {q:'Una cita es:',o:['Idea tomada de un autor para argumentar','Lista final de fuentes','El título','El margen'],a:0,ok:'Correcto: la cita integra ideas de autores en el texto.',bad:'No. La cita aparece dentro del texto.'},
+  {q:'Una referencia incluye:',o:['Autor, fecha, título y fuente','Solo nombre','Solo año','Solo página'],a:0,ok:'Correcto: esos son elementos básicos de una referencia.',bad:'No. Debe incluir autor, fecha, título y fuente.'}
+ ]}
+];
+let station=0,q=0,score=0,waiting=false;
+const ids=x=>document.getElementById(x);
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));ids(id).classList.add('active')}
+function showMap(){renderMap();go('map')}
+function renderMap(){ids('mapGrid').innerHTML='';stations.forEach((s,i)=>{let n=document.createElement('div');n.className='node '+(i<station?'done':i===station?'current':'');n.innerHTML=`<div class='ico'>${s.icon}</div><div>${s.title}</div><small>${s.badge}</small>`;n.onclick=()=>{station=i;q=0;renderQuestion();go('game')};ids('mapGrid').appendChild(n)})}
+function startGame(){station=0;q=0;score=0;renderQuestion();go('game')}
+function renderQuestion(){let s=stations[station],item=s.qs[q];waiting=false;ids('levelHUD').textContent=`Nivel ${station+1}/6`;ids('scoreHUD').textContent=`Puntos: ${score}`;ids('scene').textContent=s.icon;ids('stationTitle').textContent=s.title;ids('stationDesc').textContent=s.desc;ids('questionCount').textContent=`Pregunta ${q+1} de ${s.qs.length}`;ids('dialog').textContent='Equipo expositor: lean el caso, discutan y seleccionen la mejor respuesta.';ids('question').textContent=item.q;ids('feedback').className='feedback';ids('feedback').textContent='';ids('nextBtn').classList.add('hidden');ids('answers').innerHTML='';item.o.forEach((op,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=op;b.onclick=()=>check(i,b);ids('answers').appendChild(b)})}
+function check(i,b){let item=stations[station].qs[q],all=[...document.querySelectorAll('.answer')];all.forEach(x=>x.disabled=true);if(i===item.a){b.classList.add('correct');ids('feedback').className='feedback show ok';ids('feedback').textContent='✔ '+item.ok;score+=10;ids('scoreHUD').textContent=`Puntos: ${score}`;launchConfetti();waiting=true;ids('nextBtn').classList.remove('hidden')}else{b.classList.add('wrong');all[item.a].classList.add('correct');ids('feedback').className='feedback show bad';ids('feedback').textContent='✘ '+item.bad;setTimeout(renderQuestion,1700)}}
+function nextQuestion(){if(!waiting)return;q++;if(q>=stations[station].qs.length){showReward();return}renderQuestion()}
+function showReward(){let s=stations[station];ids('rewardTitle').innerHTML='¡'+s.badge+'!';ids('rewardText').textContent='Estación completada. Este equipo puede explicar qué aprendió y cómo editaría esta parte del juego.';ids('rewardIcon').textContent=s.icon;launchConfetti();go('reward')}
+function continueStation(){station++;q=0;if(station>=stations.length){go('final');launchConfetti();return}renderQuestion();go('game')}
+function launchConfetti(){let colors=['#5EF2BC','#18C995','#B99CFF','#8D63F7','#FFFFFF'];for(let i=0;i<75;i++){let c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDuration=(2+Math.random()*1.8)+'s';c.style.transform=`rotate(${Math.random()*360}deg)`;ids('confetti').appendChild(c);setTimeout(()=>c.remove(),4200)}}
+function buildBg(){let bg=ids('labBg'),items=[['🧪','flask','8%','20%'],['🧬','dna','80%','18%'],['⚛️','atom','20%','72%'],['🔬','flask','76%','72%']];items.forEach(([t,cl,x,y],i)=>{let e=document.createElement('div');e.className=cl;e.textContent=t;e.style.left=x;e.style.top=y;e.style.animationDelay=i+'s';bg.appendChild(e)});for(let i=0;i<24;i++){let b=document.createElement('div');b.className='bubble';b.style.left=Math.random()*100+'vw';b.style.top=Math.random()*100+'vh';b.style.animationDelay=Math.random()*6+'s';bg.appendChild(b)}}
+buildBg();renderMap();
+</script>
+</body>
+</html>
